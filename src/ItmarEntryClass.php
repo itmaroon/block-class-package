@@ -6,6 +6,30 @@ class ItmarEntryClass
 {
   function block_init($text_domain, $file_path)
   {
+    /*
+     * ブロックの CSS の版の番号は、block.json の version（変えない限り同じ値）になり、ビルドで中身が変わっても
+     * URL が変わらず、ブラウザーに古い CSS が残る。ビルド後のファイルの更新時刻を、版の番号にする。
+     * このプラグインのブロックの登録の間だけ有効にする。
+     */
+    $plugin_dir = wp_normalize_path(plugin_dir_path($file_path));
+    $bump_version = function ($metadata) use ($plugin_dir) {
+      if (empty($metadata['file']) || strpos(wp_normalize_path($metadata['file']), $plugin_dir) !== 0) {
+        return $metadata;
+      }
+      $dir = dirname($metadata['file']);
+      $latest = 0;
+      foreach (array('style-index.css', 'style-index-rtl.css', 'index.css', 'view.js', 'index.js') as $name) {
+        if (file_exists($dir . '/' . $name)) {
+          $latest = max($latest, filemtime($dir . '/' . $name));
+        }
+      }
+      if ($latest > 0) {
+        $metadata['version'] = (string) $latest;
+      }
+      return $metadata;
+    };
+    add_filter('block_type_metadata', $bump_version);
+
     //jsで使えるようにplugin_urlをローカライズ
     $js_name = str_replace("-", "_", $text_domain);
     $handle_path = plugin_dir_path($file_path) . 'assets/block_handle.js';
@@ -75,6 +99,8 @@ class ItmarEntryClass
         }
       }
     }
+
+    remove_filter('block_type_metadata', $bump_version);
 
     //PHP用のテキストドメインの読込（国際化）
     load_plugin_textdomain($text_domain, false, basename(dirname($file_path)) . '/languages');

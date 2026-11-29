@@ -15,6 +15,10 @@ class ItmarAccessClass
 class ProgressOverlay  
 
 ## 変更履歴
+= 1.4.6 =
+- ブロック登録時に、ビルド済みCSS・JavaScriptの最新の更新時刻をアセットのバージョンへ反映。`block.json`のversionを変更せず再ビルドした場合に、ブラウザーに古いCSSが残る問題を修正。
+- メタデータのフィルターは対象プラグインのブロック登録中だけ適用し、登録後に解除。
+
 = 1.4.5 =
 ItmarProgressClassのキャンセル操作を行うAjax処理に管理者権限の確認を追加
 
